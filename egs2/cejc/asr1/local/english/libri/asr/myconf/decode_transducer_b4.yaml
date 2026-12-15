@@ -1,0 +1,9 @@
+# 2026-12-04：英語の音声認識の WER を CPU で測る（日本語の myconf/decode_cbs_transducer.yaml のビームを 20 → 4 に）
+beam_size: 4
+lm_weight: 0.0
+penalty: 0.0
+maxlenratio: 0.0
+minlenratio: 0.0
+transducer_conf:
+    search_type: default
+    score_norm: True
