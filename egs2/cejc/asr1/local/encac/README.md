@@ -28,6 +28,12 @@ silver13 の `~/2026/work/easy_turn/cejc/` で使ったもの（2026-11）．11/
 - `ac_model.py`・`run_et_ac.sh`：音響だけ（エンコーダ＋平均＋線形層）のアブレーション．
 - `et_dump.py`：スコアの書き出し．`et_speed.py`・`try_et.py`：動作と速さの確認．
 
+## 11/27 以降
+
+- `enc_plug.py`：環境変数 `EMA` で，全フレームの平均の代わりに新しいフレームほど重い平均（指数移動平均）で判定する（11/27．latency はほぼ同じで効かなかった）．`export_encac.py` も同じ設定を書き出す
+- `train_et.py`：`--train train_gs --maxsec 12` で，Easy Turn を提案手法と同じ学習データ・同じ入力の長さで学び直す（11/28）．`mk_et_gs.py`：その書き換え．`run_et_gs.sh`（2 エポック）・`run_et_gs4.sh`（4 エポック．検証の損失が悪くなった）．`et_time_len.py`：入力の長さごとの計算時間
+- `feat/`：特徴量を先に作って大学の GPGPU で学習する形（12/4）
+
 ## データ
 
 - `make_train_gxac.py`：前の区間とつないだ学習データ `data/train_gxac` を作る．
