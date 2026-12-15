@@ -13,6 +13,7 @@
 検証は区間ごとに位置を固定（seed 0）した dev_g の 4000 区間で，損失とタグの正解率（正しい書き起こしを与えたとき）を見て，
 損失が最小の重みを残す。
   python train_et.py <出力ディレクトリ> [--epochs 2] [--max_steps N]
+--train train_gs --maxsec 12（11/28）：提案手法（espmk1gs）と同じ学習データ・同じ入力の長さ（区間の終わりの 12 秒まで）で学び直す
 --no_text（11/02）：書き起こしを出さずにタグだけを出すように学習する（Easy Turn の論文の「Easy Turn-only-state」に当たるアブレーション）
 """
 import sys, os, re, math, time, wave, random, argparse
@@ -35,6 +36,8 @@ ap.add_argument("--max_steps", type=int, default=0)
 ap.add_argument("--nval", type=int, default=4000)
 ap.add_argument("--workers", type=int, default=6)
 ap.add_argument("--no_text", action="store_true", help="書き起こしを出さずにタグだけを出す")
+ap.add_argument("--train", default="train_gx", help="学習データ（11/28：提案手法と同じ train_gs も）")
+ap.add_argument("--maxsec", type=float, default=0, help="0 より大きいと，入力を読み出し位置の前の maxsec 秒までにする（train_gs は最長 91 秒の区間があるため．提案手法は 12．11/28）")
 args = ap.parse_args()
 os.makedirs(args.out, exist_ok=True)
 torch.manual_seed(0); random.seed(0)
@@ -66,6 +69,8 @@ class DS(torch.utils.data.Dataset):
         off = self.off[i] if self.off is not None else np.random.uniform(0, POST)
         w = wave.open(path)
         s0 = int(round(b * SR)); s1 = min(int(round((e + off) * SR)), w.getnframes())
+        if args.maxsec:
+            s0 = max(s0, s1 - int(args.maxsec * SR))
         w.setpos(s0)
         x = np.frombuffer(w.readframes(max(s1 - s0, 400)), dtype=np.int16).astype(np.float32) / 32768
         prompt = random.choice(E.PROMPTS[E.TASK]) if self.off is None else E.PROMPT
@@ -125,7 +130,7 @@ def validate(dl):
     return float(np.mean(ls)), ok / n
 
 
-tr = load("train_gx")
+tr = load(args.train)
 va = load("dev_g")
 va = [va[i] for i in np.random.default_rng(0).permutation(len(va))[:args.nval]]
 dl = torch.utils.data.DataLoader(DS(tr, False), batch_size=args.bs, shuffle=True, num_workers=args.workers,
