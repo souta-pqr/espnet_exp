@@ -29,6 +29,10 @@ def run_one(a, rec, path):
     x, sr = sf.read(path, dtype="float32")
     assert sr == SR and x.ndim == 1, (path, sr, x.shape)
     (_, _, e, _), = build(a)
+    if a.partner:                         # 11/28：VAP のステレオ版の ch2 に，同じ会話のもう一方のチャネル（相手のマイク）を入れる
+        y, sr2 = sf.read(a.partner_of[rec], dtype="float32")
+        assert sr2 == SR and y.ndim == 1
+        e.scorer.set_partner(y)
     e.rule = Rule()                       # 応答しない（発話は無音 5 秒で終わる）
     cap(e.scorer)                         # rt_eval.py と同じ（提案手法が見る発話の長さの上限）
     P, R, sc = [], [], []
@@ -67,9 +71,16 @@ def main():
     ap.add_argument("--out", required=True)
     ap.add_argument("--shard", type=int, default=0)
     ap.add_argument("--nshard", type=int, default=1)
+    ap.add_argument("--partner", action="store_true", help="vap_stereo：ch2 に相手のマイクを入れる．wav_scp は 2 人の会話だけ（会話ごとにチャネル 2 本）にする（11/28）")
     a = ap.parse_args()
     os.makedirs(a.out, exist_ok=True)
     recs = [l.split() for l in open(a.wav_scp) if l.strip()]
+    if a.partner:
+        conv = {}
+        for rec, path in recs:
+            conv.setdefault(rec.rsplit("_", 1)[0], []).append((rec, path))
+        assert all(len(v) == 2 for v in conv.values()), "--partner：会話ごとにチャネルが 2 本でない"
+        a.partner_of = {r: [p for r2, p in conv[r.rsplit("_", 1)[0]] if r2 != r][0] for r, _ in recs}
     recs = [r for i, r in enumerate(sorted(recs)) if i % a.nshard == a.shard]
     ctx = mp.get_context("spawn")
     for rec, path in recs:
