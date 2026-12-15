@@ -18,6 +18,7 @@ KIND = ENC.split(":", 1)[0]
 WSUM = os.environ.get("WSUM") == "1"   # espnet だけ：全部の層の出力の重み付き和を読む（11/06）
 TAIL = int(os.environ.get("TAIL", 0))   # espnet だけ：フレームの平均に，最後の TAIL フレーム（1 フレーム約 33 ms）の平均をつないで読む（11/13．長い入力で言い終わりが薄まるため）
 POOL = int(os.environ.get("POOL", 0))   # espnet だけ：0 でなければ，全フレームの平均の代わりに最後の POOL フレーム（1 フレーム 33 ms）の平均で読む．1＝最後のフレームだけ（11/26．前の発話の特徴が混ざらないように）
+EMA = float(os.environ.get("EMA", 0))   # espnet だけ：0 でなければ，全フレームの平均の代わりに，新しいフレームほど重い平均で読む．値は重みが半分になるまでのフレーム数（1 フレーム約 33 ms．11/27）
 MAXS = 30 * 16000
 
 
@@ -94,6 +95,8 @@ class ESP(torch.nn.Module):
         k = (i < hl[:, None]).float()
         if POOL:
             k = k * (i >= hl[:, None] - POOL).float()
+        if EMA:
+            k = k * 0.5 ** ((hl[:, None] - 1 - i).clamp(min=0) / EMA)
         v = (h * k[..., None]).sum(1) / k.sum(1, keepdim=True)
         if TAIL:
             k2 = k * (i >= hl[:, None] - TAIL).float()

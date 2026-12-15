@@ -22,7 +22,7 @@ m = P.ESP()
 m.load_state_dict(torch.load(src, map_location="cpu"))
 m.eval()
 torch.save({"frontend_conf": cfg["frontend_conf"], "encoder_conf": cfg["encoder_conf"],
-            "state_dict": m.state_dict(), "tail": P.TAIL, "pool": P.POOL}, dst)
+            "state_dict": m.state_dict(), "tail": P.TAIL, "pool": P.POOL, "ema": P.EMA}, dst)
 
 # 照合用：開発データの区間の頭から，区間末 + 0〜3 秒の各時刻まで（0.1 秒ごと）の音声で確率を出す
 utt = "K007_001_IC01_0023265_0024669"
