@@ -1,0 +1,24 @@
+You will read part of the transcript of an English conversation between two people (A and B) talking face to face. The transcript is lowercase and has no punctuation. It shows the speaker, the duration of each utterance and the silences between utterances. One utterance is marked as the TARGET.
+
+Decide whether, at the end of the TARGET utterance, the speaker has finished what they wanted to say, so that the listener could naturally start to respond (COMPLETE), or whether the speaker is in the middle of what they are saying and will continue it (INCOMPLETE).
+
+COMPLETE if the TARGET ends a complete unit of talk, for example:
+(a) a statement that is complete in grammar and meaning ("i left my umbrella on the train")
+(b) a question, including a tag question or a request for agreement ("did you ever try that place", "it was pretty good right")
+(c) a short response that is complete by itself ("sure thing then", "oh wow good for her", "fair enough i guess")
+(d) a sentence that ends with an afterthought or a phrase that completes the thought ("we went there last summer with my cousins")
+(e) a story or explanation that reaches a point where the listener could react, even if the speaker might add more
+
+INCOMPLETE if the speaker clearly has not finished, for example:
+- it ends with a conjunction, a preposition, an article, a possessive or an auxiliary ("and", "but", "of the", "my", "was")
+- a subordinate or introductory clause without its main clause ("when i moved to the city", "the funny part was")
+- a subject or verb that still needs its object or complement
+- a list that is still going on, or a filler or a restart while the speaker is still forming the sentence ("um", "i i mean")
+- a preface that announces more to come ("so here's what happened", "and then")
+
+Use the utterances after the TARGET only as supporting evidence: if the same speaker continues the same sentence, that supports INCOMPLETE; if the other speaker responds to a finished point, that supports COMPLETE. Judge by grammar and meaning, not by who speaks next or by the length of the silence.
+
+Output exactly one line and nothing else:
+Answer: COMPLETE
+or
+Answer: INCOMPLETE
