@@ -1,0 +1,23 @@
+# 12/4：CEJC の音声認識（transducer）に浅く組み合わせる文字の言語モデル
+lm: seq_rnn
+lm_conf:
+    rnn_type: lstm
+    unit: 1024
+    nlayers: 2
+    dropout_rate: 0.2
+optim: adam
+optim_conf:
+    lr: 0.001
+batch_type: folded
+batch_size: 256
+max_epoch: 20
+patience: 3
+num_workers: 2
+val_scheduler_criterion:
+- valid
+- loss
+best_model_criterion:
+-   - valid
+    - loss
+    - min
+keep_nbest_models: 1
