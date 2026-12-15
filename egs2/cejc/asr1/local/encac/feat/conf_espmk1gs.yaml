@@ -1,0 +1,23 @@
+encoder_conf:
+  activation_type: swish
+  attention_dropout_rate: 0.0
+  attention_heads: 4
+  block_size: 42
+  cnn_module_kernel: 15
+  ctx_pos_enc: true
+  dropout_rate: 0.1
+  hop_size: 3
+  init_average: true
+  input_layer: conv2d
+  linear_units: 2048
+  look_ahead: 3
+  macaron_style: true
+  normalize_before: true
+  num_blocks: 12
+  output_size: 256
+  positional_dropout_rate: 0.1
+  use_cnn_module: true
+frontend_conf:
+  fs: 16k
+  hop_length: 132
+vocab_size: 2792
